@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0e12">
+<title>نغم</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0e12;--card:#171b22;--line:#2a303900;--edge:#2a3039;--mint:#abcae9;--vio:#8b6cf0;--txt:#eef1f8;--mut:#8b939f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font:14px 'IBM Plex Sans Arabic',system-ui,sans-serif;max-width:480px;margin:auto;padding:calc(52px + env(safe-area-inset-top)) 14px 170px}
+button,input,select{font:inherit;color:inherit;background:none;border:0}
+button{cursor:pointer}
+svg{width:20px;height:20px;fill:currentColor;vertical-align:middle}
+header,.row,.tabs,.chips{display:flex;align-items:center;gap:8px}
+header{justify-content:space-between;margin-bottom:14px}
+h1{font-size:24px}h2{font-size:19px;margin:6px 0 12px}
+small,.mut{color:var(--mut)}
+.pill{border:1px solid var(--edge);border-radius:99px;padding:7px 14px;white-space:nowrap}
+.on,.main{background:var(--mint);color:#12243a;border-color:var(--mint);font-weight:700}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:18px;padding:14px;margin-bottom:12px}
+.field{width:100%;background:var(--card);border:1px solid var(--edge);border-radius:99px;padding:10px 16px;margin-bottom:12px}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.cats button{padding:12px 0}.cats b{display:block;font-size:22px}
+.tabs,.chips{overflow-x:auto;margin-bottom:12px}
+.tabs button{padding:8px 6px;color:var(--mut);white-space:nowrap;border-bottom:2px solid transparent}
+.tabs button.sel{color:var(--txt);border-color:var(--mint)}
+.song{padding:8px 0}.song>.row{flex:1;min-width:0;text-align:start}
+.song div div{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.song.cur b{color:var(--mint)}
+.art{width:44px;height:44px;flex:none;border-radius:10px;background:repeating-linear-gradient(90deg,#0d2a27 0 5px,#2a8f80 6px,#0d2a27 9px 13px)}
+.nav,.mini{position:fixed;left:12px;right:12px;max-width:456px;margin:auto;background:#1a1e25f2;border:1px solid var(--edge);border-radius:99px;padding:6px}
+.nav{bottom:calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr)}
+.nav button{padding:5px;border-radius:99px;font-size:11px;color:var(--mut)}
+.nav button.sel{background:#2d3a4a;color:var(--mint)}.nav svg{display:block;margin:auto}
+.mini{bottom:calc(74px + env(safe-area-inset-bottom));justify-content:space-between}
+.round{width:40px;height:40px;border-radius:50%;flex:none}
+#now{position:fixed;inset:0;background:var(--bg);z-index:2;padding:calc(16px + env(safe-area-inset-top)) 20px;overflow:auto;max-width:480px;margin:auto}
+#now .art{width:100%;height:auto;aspect-ratio:1;border-radius:22px;margin:22px 0}
+input[type=range]{width:100%;accent-color:var(--mint)}
+.ctl{display:flex;justify-content:space-between;align-items:center;margin-top:16px;direction:ltr}
+.ctl .main{width:64px;height:64px}.act{color:var(--mint)}
+.drop{display:block;text-align:center;border:1px dashed var(--mint);cursor:pointer;padding:26px}
+.card,.field,.nav,.mini{box-shadow:inset 0 1px 0 #ffffff0d,0 8px 24px #0006}
+.main,.on{box-shadow:0 0 18px #abcae966}.nav button.sel{box-shadow:0 0 14px #abcae933}
+body{background:radial-gradient(90% 40% at 50% 0,#1a2230,var(--bg)) fixed}
+#now .art{box-shadow:0 0 45px #abcae933}.cats svg{display:block;margin:0 auto 4px;width:28px;height:28px;color:var(--mint)}
+#sheet{position:fixed;inset:0;z-index:3;background:#0009;display:flex;align-items:flex-end}
+#sheet>div{width:100%;max-width:480px;margin:auto auto 0;background:#1a1e25;border-radius:26px 26px 0 0;padding:18px;max-height:75vh;overflow:auto}
+#sheet button{display:flex;gap:14px;align-items:center;width:100%;padding:13px 4px;text-align:start}
+#island{position:fixed;top:calc(4px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:4;width:min(250px,70vw);background:#000;border-radius:99px;padding:6px 10px;display:flex;align-items:center;gap:8px;direction:ltr;box-shadow:0 0 18px #abcae955}
+#island span:not(.art){flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center}
+#island .art{width:28px;height:28px;border-radius:50%}
+html,body{overflow-x:hidden}
+.song>.row>div,#mini>.row>span:last-child,#now .row>div{min-width:0;flex:1}
+#mini b,#mini small,#nart{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#ntitle{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-size:20px}
+#now{max-width:none;padding-inline:max(20px,calc(50% - 220px));overflow-x:hidden}
+#now .art{max-height:42vh}.song button svg{flex:none}
+.art{background:none;border:1px solid var(--edge);display:flex;align-items:center;justify-content:center;overflow:hidden;color:#555e6b}
+.art img{width:100%;height:100%;object-fit:cover}#now .art svg{width:80px;height:80px}
+#now .art,.main,.on,.nav button.sel{box-shadow:none}
+.cats button{overflow:hidden}.tag{display:inline-block;background:#232932;border-radius:99px;padding:4px 10px;margin:4px 0 0 6px}
+#island.big{width:min(360px,94vw);border-radius:30px;padding:14px;flex-wrap:wrap;border:1px solid var(--edge)}
+#island{box-shadow:0 6px 24px #000a}
+.prog{width:100%;height:4px;background:#2a3039;border-radius:9px}.prog i{display:block;height:100%;width:0;background:var(--mint);border-radius:9px}
+html,body{overflow-x:clip}body{padding-top:0}
+.stick{position:sticky;top:0;z-index:1;background:var(--bg);padding-top:calc(52px + env(safe-area-inset-top));margin:0 -14px 8px;padding-inline:14px;border-bottom:1px solid var(--edge)}
+.stick .field{margin-bottom:8px}.stick .cats{margin-bottom:6px}.stick .cats button{padding:8px 0;margin:0}.stick .tabs,.stick .chips{margin-bottom:6px}
+.nav,.mini{z-index:1}
+.song{position:relative;background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:8px 10px;margin-bottom:8px}
+.song.cur{border-color:var(--mint);background:#1c2735;animation:glow 1.8s ease-in-out infinite alternate}
+@keyframes glow{from{box-shadow:0 0 6px #abcae955}to{box-shadow:0 0 20px #abcae9cc}}
+.song.cur .art::after{content:'';position:absolute;width:22px;height:18px;background:repeating-linear-gradient(90deg,var(--mint) 0 4px,transparent 4px 9px);animation:eq .5s ease-in-out infinite alternate;transform-origin:bottom}
+.song .art{position:relative}.song.cur .art>*{opacity:.35}
+@keyframes eq{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="island" hidden></div><div id="sheet" hidden></div>
+<div class="stick"><header id="head"></header><div id="top"></div></div>
+<main id="view"></main>
+<div class="mini row" id="mini" hidden></div>
+<nav class="nav" id="nav"></nav>
+<section id="now" hidden>
+ <div class="row" style="justify-content:space-between"><button class="pill" data-a="back" aria-label="رجوع">⌄</button><span id="ncat" class="act"></span><button class="pill" data-a="recat">تغيير التصنيف</button></div>
+ <div class="art" id="nowart"></div>
+ <div class="row" style="justify-content:space-between"><div><h1 id="ntitle"></h1><span id="nart" class="mut"></span></div><button class="pill" id="nfav" data-a="fav">♥</button></div>
+ <input type="range" id="seek" value="0" min="0" step="0.1" dir="ltr" aria-label="موضع التشغيل">
+ <div class="row" style="justify-content:space-between;direction:ltr"><small id="t1">0:00</small><small id="t2">0:00</small></div>
+ <div class="ctl" id="ctl"></div>
+ <div class="row" style="justify-content:space-between;margin-top:30px"><small id="info"></small><button class="pill act" data-a="queue">قائمة الانتظار</button></div>
+</section>
+<input type="file" id="files" accept="audio/*" multiple hidden>
+<input type="file" id="json" accept=".json" hidden>
+<audio id="au"></audio>
+<script>
+const $=s=>document.querySelector(s), au=$('#au');
+const I={heart:'M12 21S3 15 3 8.500C3 4 9 3 12 7c3-4 9-3 9 1.500C21 15 12 21 12 21z',moon:'M14 3a9 9 0 107 12 8 8 0 01-7-12z',drop:'M12 3s7 8 7 12a7 7 0 01-14 0c0-4 7-12 7-12z',bolt:'M13 2L4 14h6l-1 8 10-13h-7z',dots:'M10 3h4v4h-4zm0 7h4v4h-4zm0 7h4v4h-4z',back:'M4 11h13l-5-5 1.5-1.5L21 12l-7.500 7.500L12 18l5-5H4z',info:'M11 10h2v8h-2zm0-4h2v2h-2z',share:'M12 3l5 5h-4v8h-2V8H7zM4 14h2v5h12v-5h2v7H4z',trash:'M9 3h6l1 2h4v2H4V5h4zM6 9h12l-1 12H7z',note:'M12 3v11a4 4 0 102 3V7h5V3z',home:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',list:'M3 6h12v2H3zm0 5h12v2H3zm0 5h8v2H3zm14-5v8l5-4z',add:'M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z',set:'M12 8a4 4 0 100 8 4 4 0 000-8zm-1-6h2l1 4h-4zm0 20h2l1-4h-4zM2 11l4-1v4l-4-1zm20 0l-4-1v4l4-1z',play:'M7 4l13 8-13 8z',pause:'M6 5h4v14H6zm8 0h4v14h-4z',next:'M5 5l10 7-10 7zm12 0h2v14h-2z',prev:'M19 5L9 12l10 7zM5 5h2v14H5z',shuf:'M3 7h4l8 10h2v-3l4 4-4 4v-3h-3L6 9H3zm0 10h3l2-3 1 2-2 3H3zM15 7h2V4l4 4-4 4V9h-1l-2 2-1-2z',rep:'M7 7h10V4l4 4-4 4V9H7v4H5V7zm10 10H7v3l-4-4 4-4v3h10v-4h2v6z'};
+const ic=n=>`<svg viewBox="0 0 24 24"><path d="${I[n]}"/></svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
+const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
+const load=(k,d)=>{try{return JSON.parse(localStorage[k])??d}catch{return d}};
+const save=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch{}};
+let rules={'رايق':'chill,raye2,رايق,هادي','حزين':'hazin,sad,حزين,فراق','مهرجانات':'mahragan,مهرجان,remix,شعبي','مفضلة':'fav,best,مفضلة',...load('rules',{})};
+let CATS; const setCats=()=>CATS=Object.keys(rules).filter(k=>k!=='مفضلة'); setCats();
+const words=c=>(rules[c]||'').split(',').map(k=>k.trim()).filter(Boolean);
+const has=(c,n)=>words(c).some(k=>n.toLowerCase().includes(k.toLowerCase()));
+let lists=load('lists',{}), songs=[], queue=[], cur=null, url, page='home', tab='all', filter='', q='', mode=load('mode','all'), shuffle=mode==='shuffle', repeat=mode==='one', db, prompt_, dirs=[];
+
+const open=()=>new Promise((ok,no)=>{const r=indexedDB.open('nagham',1);r.onupgradeneeded=()=>r.result.createObjectStore('songs',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const tx=(mode,fn)=>new Promise((ok,no)=>{const t=db.transaction('songs',mode),r=fn(t.objectStore('songs'));t.oncomplete=()=>ok(r.result);t.onabort=t.onerror=()=>no(t.error)});
+const put=s=>tx('readwrite',o=>o.put(s));
+
+const guess=n=>CATS.find(c=>has(c,n))||CATS[0];
+const JUNK=/whatsapp|record|voice|call|ringtone|notification|تسجيل/i;
+async function walk(dir,out){
+ const imgs=new Map(), audio=[];
+ for await(const h of dir.values()){
+  if(h.name.startsWith('.')||JUNK.test(h.name))continue;
+  if(h.kind==='directory')await walk(h,out);
+  else if(/\.(jpe?g|png|webp)$/i.test(h.name))imgs.set(h.name.replace(/\.\w+$/,'').toLowerCase(),h);
+  else if(/\.(mp3|m4a|aac|wav|ogg|flac)$/i.test(h.name)&&!/^(AUD|PTT)-\d{8}-WA/i.test(h.name))audio.push(h);
+ }
+ for(const h of audio){const k=h.name.replace(/\.\w+$/,'').toLowerCase();out.push({h,img:imgs.get(k)||imgs.get('cover')||imgs.get('folder')})}
+}
+let copying=false;
+async function copyAll(){
+ if(copying)return; copying=true;
+ const todo=songs.filter(s=>s.h); let n=0;
+ for(const s of todo){
+  const h=s.h,img=s.img;
+  try{
+   if(await h.queryPermission({mode:'read'})!=='granted')break;
+   const f=await h.getFile();
+   if(f.size<200000){await tx('readwrite',o=>o.delete(s.id));songs=songs.filter(x=>x!==s);continue}
+   const pic=img?await img.getFile().catch(()=>null):null;
+   s.blob=f;s.size=f.size;if(pic)s.imgBlob=pic;delete s.h;delete s.img;
+   try{await put(s)}catch{s.h=h;s.img=img;delete s.blob;alert('مساحة التخزين خلصت. باقي الأغاني هتشتغل من الفولدر');break}
+   if(!covers.get(s.id))covers.delete(s.id);
+  }catch{continue}
+  if($('#store'))$('#store').textContent=`بيحفظ ${++n} من ${todo.length}`;
+ }
+ copying=false; render();
+}
+async function scan(dir){
+ $('#store').textContent='بيدور على الأغاني...';
+ const found=[];
+ try{await walk(dir,found)}catch{alert('معرفتش أقرا الفولدر')}
+ const have=new Set(songs.map(s=>s.file||s.id.split('|')[0])), fresh=[];
+ for(const {h,img} of found){
+  if(have.has(h.name))continue; have.add(h.name);
+  const p=h.name.replace(/\.[^.]+$/,'').split(' - ');
+  fresh.push({id:h.name,file:h.name,name:clean(p[1]||p[0]),artist:p[1]?p[0]:'غير معروف',cat:guess(h.name),fav:has('مفضلة',h.name),plays:0,added:Date.now(),size:0,h,...(img?{img}:{})});
+ }
+ if(fresh.length){songs.push(...fresh);await tx('readwrite',o=>{let q;for(const s of fresh)q=o.put(s);return q})}
+ page='home';render();
+ await copyAll();
+}
+async function folderPick(){
+ if(!window.showDirectoryPicker)return alert('متصفحك مش بيدعم قراءة الفولدرات. افتح التطبيق في Chrome محدّث، أو اختار الملفات نفسها');
+ let d;try{d=await showDirectoryPicker({mode:'read',startIn:'music'})}catch{return}
+ $('#sheet').hidden=true;const rec={id:'__dir:'+d.name,dir:d};await put(rec);dirs=dirs.filter(x=>x.id!==rec.id).concat(rec);
+ await scan(d);
+}
+async function rescan(){
+ if(!dirs.length)return folderPick();
+ for(const {dir} of dirs)if(await dir.requestPermission({mode:'read'})==='granted')await scan(dir);
+}
+async function fileOf(s){
+ if(s.blob)return s.blob;
+ if(await s.h.queryPermission({mode:'read'})!=='granted'){
+  for(const {dir} of dirs)if(await dir.resolve(s.h)){await dir.requestPermission({mode:'read'});setTimeout(copyAll,500);break}
+ }
+ return s.h.getFile();
+}
+const clean=n=>n.replace(/[\(\[][^\)\]]*(M4A|MP3|\d+\s*k(bps)?)[^\)\]]*[\)\]]?/gi,'').replace(/_/g,' ').replace(/\s+/g,' ').trim()||n;
+const covers=new Map();
+async function cover(s){
+ if(!s)return null; if(covers.has(s.id))return covers.get(s.id);
+ let url=null;
+ try{
+  if(s.h&&await s.h.queryPermission({mode:'read'})!=='granted')return null;
+  const f=s.h?await s.h.getFile():s.blob, h=new Uint8Array(await f.slice(0,10).arrayBuffer());
+  if(h[0]===73&&h[1]===68&&h[2]===51){
+   const v=h[3], size=h[6]<<21|h[7]<<14|h[8]<<7|h[9], b=new Uint8Array(await f.slice(10,10+size).arrayBuffer());
+   const n=v===2?3:4, head=v===2?6:10;
+   for(let p=0;p+head<b.length&&b[p];){
+    const id=String.fromCharCode(...b.slice(p,p+n));
+    const len=v===2?b[p+3]<<16|b[p+4]<<8|b[p+5]:v===4?b[p+4]<<21|b[p+5]<<14|b[p+6]<<7|b[p+7]:(b[p+4]<<24|b[p+5]<<16|b[p+6]<<8|b[p+7])>>>0;
+    if(id==='APIC'||id==='PIC'){
+     const d=b.subarray(p+head,p+head+len), enc=d[0];
+     let q=1, type='image/jpeg';
+     if(v===2){if(d[1]===80)type='image/png';q=4}
+     else{const z=d.indexOf(0,1);type=String.fromCharCode(...d.slice(1,z))||type;q=z+1}
+     q++;
+     if(enc===1||enc===2){while(q+1<d.length&&(d[q]||d[q+1]))q+=2;q+=2}else{while(q<d.length&&d[q])q++;q++}
+     url=URL.createObjectURL(new Blob([d.slice(q)],{type}));break;
+    }
+    p+=head+len;
+   }
+  }
+ }catch{}
+ if(!url&&s.imgBlob)url=URL.createObjectURL(s.imgBlob);
+ if(!url&&s.img)try{url=URL.createObjectURL(await s.img.getFile())}catch{}
+ covers.set(s.id,url);return url;
+}
+const art=(s,x='')=>`<span class="art ${x}" data-art="${esc(s.id)}">${ic('note')}</span>`;
+async function fill(el){const u=await cover(songs.find(s=>s.id===el.dataset.art));if(u&&!el.querySelector('img'))el.innerHTML=`<img src="${u}" alt="">`}
+const io=new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);fill(e.target)}}));
+new MutationObserver(()=>document.querySelectorAll('[data-art]:not([data-o])').forEach(el=>{el.dataset.o=1;io.observe(el)})).observe(document.body,{childList:true,subtree:true});
+async function meta(){
+ if(!cur||!('mediaSession'in navigator))return;
+ const s=cur,u=await cover(s);
+ if(s===cur)navigator.mediaSession.metadata=new MediaMetadata({title:s.name,artist:s.artist,artwork:u?[{src:u,sizes:'512x512'}]:[]});
+}
+async function add(files){
+ let n=0;
+ const fresh=[];
+ for(const x of files){
+  const f=x.f||x, h=x.h;
+  if(!f.type.startsWith('audio')&&!/\.(mp3|m4a|wav|ogg|flac|aac)$/i.test(f.name))continue;
+  const id=f.name+'|'+f.size;
+  if(songs.some(s=>s.id===id))continue;
+  const p=f.name.replace(/\.[^.]+$/,'').split(' - ');
+  const s={id,name:clean(p[1]||p[0]),artist:p[1]?p[0]:'غير معروف',cat:x.cat||guess(f.name),fav:has('مفضلة',f.name),plays:0,added:Date.now(),size:f.size,...(h?{h}:{blob:f}),...(x.img?{img:x.img}:{})};
+ fresh.push(s);songs.push(s);n++;
+ }
+ try{await tx('readwrite',o=>{let q;for(const s of fresh)q=o.put(s);return q||o.count()})}catch{songs=songs.filter(s=>!fresh.includes(s));n=0;alert('مساحة التخزين مش كفاية')}
+ navigator.storage?.persist?.();
+ alert('اتضاف '+n+' أغنية');render();
+}
+
+async function play(id,from){
+ const s=songs.find(x=>x.id===id); if(!s)return;
+ if(from)queue=from;
+ let f;try{f=await fileOf(s)}catch{return alert('مفيش صلاحية للملف، أو الملف اتنقل. دوس تحديث من الأدمن')}
+ cur=s; URL.revokeObjectURL(url); url=URL.createObjectURL(f); au.src=url;
+ au.play().catch(e=>e.name!=='AbortError'&&alert('الأغنية مش راضية تشتغل')); s.plays++; put(s);
+ meta();
+ render();
+}
+const MODES={order:'بالترتيب',all:'بالترتيب وتعيد القايمة',one:'تكرار الأغنية',shuffle:'عشوائي'};
+function setMode(m){mode=m;shuffle=m==='shuffle';repeat=m==='one';save('mode',m)}
+function step(d){
+ if(queue.length<2||!queue.includes(cur?.id))queue=[...songs].sort((a,b)=>a.name.localeCompare(b.name,'ar',{numeric:true})).map(x=>x.id);
+ if(!queue.length)return;
+ let i=queue.indexOf(cur?.id);
+ if(shuffle&&queue.length>1){let j;do j=Math.random()*queue.length|0;while(j===i);i=j}else i=(i+d+queue.length)%queue.length;
+ play(queue[i]);
+}
+const toggle=()=>cur?(au.paused?au.play():au.pause()):play(songs[0]?.id,songs.map(s=>s.id));
+
+function visible(){
+ let l=songs.filter(s=>(s.name+s.artist+s.cat).toLowerCase().includes(q.toLowerCase()));
+ if(filter==='مفضلة')l=l.filter(s=>s.fav);
+ else if(lists[filter])l=l.filter(s=>lists[filter].includes(s.id));
+ else if(filter)l=l.filter(s=>s.cat===filter);
+ const by={all:()=>0,top:(a,b)=>b.plays-a.plays,new:(a,b)=>b.added-a.added,artist:(a,b)=>a.artist.localeCompare(b.artist,'ar')};
+ const az=(a,b)=>a.name.localeCompare(b.name,'ar',{numeric:true});
+ return l.sort((a,b)=>by[tab](a,b)||az(a,b));
+}
+const rows=()=>visible().map(s=>`<div class="row song ${s===cur?'cur':''}"><button class="row" data-a="play" data-id="${esc(s.id)}">${art(s)}<div><div><b>${esc(s.name)}</b></div><div><small>${esc(s.artist)} • ${s.cat}</small></div></div></button><small>${s.dur?fmt(s.dur):''}</small><button ${page==='home'?'hidden':''} data-a="fav" data-id="${esc(s.id)}" class="${s.fav?'act':'mut'}" aria-label="مفضلة">${ic('heart')}</button><button data-a="menu" data-id="${esc(s.id)}" aria-label="خيارات">${ic('dots')}</button></div>`).join('')||'<p class="mut">مفيش أغاني هنا. ضيف من صفحة الأدمن.</p>';
+const all=()=>`<div class="row" style="margin-bottom:8px"><button class="pill main" data-a="all">${ic('play')} تشغيل الكل</button><button class="pill" data-a="rand">${ic('shuf')} عشوائي</button><small>${visible().length} أغنية</small></div><div id="rows">${rows()}</div>`;
+const search=t=>`<input class="field fix" id="q" placeholder="${t}" value="${esc(q)}">`;
+const chips=()=>`<div class="chips fix">${[...CATS,'مفضلة',...Object.keys(lists)].map(c=>`<button class="pill ${filter===c?'on':''}" data-a="filter" data-v="${esc(c)}">${esc(c)}</button>`).join('')}<button class="pill act" data-a="newlist">+ قائمة</button></div>`;
+let pending=[], atab='up';
+const pages={
+ home:()=>search('ابحث عن أغنية أو فنان أو تصنيف')+`<div class="cats fix">${[...CATS,'مفضلة'].map((c,i)=>`<button class="card ${filter===c?'on':''}" data-a="filter" data-v="${c}">${ic(c==='مفضلة'?'heart':['moon','drop','bolt'][i]||'note')}${c}</button>`).join('')}</div><div class="tabs fix">${[['all','الكل'],['top','الأكثر استماعاً'],['new','المضافة حديثاً'],['artist','الفنانين']].map(([k,n])=>`<button class="${tab===k?'sel':''}" data-a="tab" data-v="${k}">${n}</button>`).join('')}<button data-a="go" data-v="lists">القوائم</button></div><div class="row" style="justify-content:space-between"><div class="row"><button class="round main" data-a="rand" aria-label="تشغيل عشوائي">${ic('play')}</button><b>تشغيل عشوائي</b><small>${visible().length} أغنية</small></div><small>${MODES[mode]}</small></div><div id="rows">${rows()}</div>`,
+ lists:()=>chips()+`<div class="card row"><div><small class="tag">${lists[filter]?'قائمة يدوية':'تصنيف تلقائي'}</small><h2>${esc(filter||'كل الأغاني')}</h2><small>${visible().length} أغنية، ${fmt(visible().reduce((a,x)=>a+(x.dur||0),0))}</small></div></div>`+search('فلترة سريعة بالاسم أو الفنان')+all(),
+ admin:()=>`<div class="row" style="margin-bottom:10px"><button class="pill" data-a="export">تصدير JSON</button><button class="pill" data-a="import">استيراد</button></div><div class="tabs"><button class="pill ${atab==='up'?'on':''}" data-a="atab" data-v="up">رفع الأغاني</button><button class="pill ${atab==='rules'?'on':''}" data-a="atab" data-v="rules">قواعد التصنيف</button></div>`+(atab==='rules'?`<div class="row" style="justify-content:space-between"><small>كلمات بتتقارن باسم الملف</small><button class="pill" data-a="addcat">+ تصنيف</button></div>${Object.keys(rules).map(c=>`<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(c)} <small>${words(c).length} كلمات</small></b><button class="act" data-a="addword" data-v="${esc(c)}">+ إضافة كلمة</button></div>${words(c).map((w,i)=>`<button class="tag" data-a="delword" data-v="${esc(c)}" data-id="${i}">${esc(w)} ×</button>`).join('')}</div>`).join('')}`:`<button class="card drop" style="width:100%" data-a="dir">${ic('add')}<br>اسحب كل الأغاني من فولدر</button><div class="row" style="margin-bottom:12px"><button class="pill" data-a="rescan">تحديث</button><button class="pill main" data-a="pick">اختيار ملفات MP3</button></div>`+(pending.length?`<h2>معاينة التصنيف قبل الحفظ (${pending.length})</h2>${pending.map((p,i)=>`<div class="card"><p dir="auto">${esc(p.f.name)}</p><div class="row"><button class="pill act" data-a="pcat" data-v="${i}">${p.cat}، تغيير</button><button data-a="pdel" data-v="${i}" aria-label="مسح">${ic('trash')}</button></div></div>`).join('')}<button class="pill main" style="width:100%" data-a="psave">حفظ الأغاني</button>`:'')),
+ set:()=>`<div class="card"><h2>طريقة التشغيل</h2>${Object.entries(MODES).map(([k,n])=>`<button class="pill ${mode===k?'on':''}" style="margin:4px" data-a="mode" data-v="${k}">${n}</button>`).join('')}</div><div class="card"><h2>تثبيت تطبيق نغم</h2><button class="pill main" style="width:100%" data-a="install">تثبيت على الشاشة الرئيسية</button></div><div class="card"><p id="quota">مساحة التخزين المحلي</p><meter id="meter" style="width:100%" value="0"></meter><p>${songs.length} أغنية، ${CATS.length+1} قوائم تلقائية، ${Object.keys(lists).length} قوائم يدوية</p></div><div class="card"><p style="margin-bottom:8px">نسخة احتياطية للقوائم وقواعد التصنيف</p><div class="row"><button class="pill" data-a="export">تصدير JSON</button><button class="pill" data-a="import">استيراد نسخة</button></div></div><div class="card">التشغيل في الخلفية <span class="tag">مفعّل</span><br><small>التحكم من الإشعارات وشاشة القفل</small></div><div class="card">التصنيف التلقائي الفوري <span class="tag">مفعّل</span><br><small>اقتراح التصنيف عند إضافة ملفات MP3</small></div><button class="pill" data-a="wipe" style="width:100%;color:#ff9c8f">مسح كل الأغاني من التطبيق</button>`
+};
+const TITLES={home:'نغم',lists:'القوائم',admin:'لوحة الأدمن',set:'الإعدادات والتخزين'};
+function render(){
+ $('#head').innerHTML=`<div class="row">${page!=='home'?`<button class="pill" data-a="go" data-v="home" aria-label="رجوع">${ic('back')}</button>`:''}<div><h1>${TITLES[page]}</h1><small id="store">أوفلاين</small></div></div><div class="row"><small class="pill">${(songs.reduce((a,x)=>a+x.size,0)/1048576).toFixed(0)} MB</small><button class="pill" data-a="install">تثبيت</button></div>`;
+ $('#view').innerHTML=pages[page]();
+ $('#top').replaceChildren(...$('#view').querySelectorAll(':scope>.fix'));
+ $('#nav').innerHTML=[['home','home','الرئيسية'],['lists','list','القوائم'],['admin','add','الأدمن'],['set','set','الإعدادات']].map(([p,i,n])=>`<button class="${page===p?'sel':''}" data-a="go" data-v="${p}">${ic(i)}${n}</button>`).join('');
+ if(page==='set')navigator.storage?.estimate?.().then(e=>{if($('#meter')){$('#meter').value=e.usage/e.quota;$('#quota').textContent=`مساحة التخزين: ${(e.usage/1048576).toFixed(0)} ميجا من ${(e.quota/1073741824).toFixed(1)} جيجا`}});
+ bar();
+}
+function island(){
+ const el=$('#island');el.hidden=!cur||!$('#now').hidden||(au.paused&&!big);el.className=big?'big':'';
+ if(el.hidden)return;
+ el.innerHTML=big?`${art(cur)}<span data-a="now" dir="auto">${esc(cur.name)}<br><small>${esc(cur.artist)}</small></span><button data-a="shrink" aria-label="تصغير">⌃</button><div class="prog"><i id="ibar"></i></div><button data-a="fav" class="${cur.fav?'act':''}">${ic('heart')}</button><span></span><button data-a="prev">${ic('prev')}</button><button class="round main" data-a="toggle">${ic(au.paused?'play':'pause')}</button><button data-a="next">${ic('next')}</button>`
+ :`${art(cur,'round')}<span data-a="grow" dir="auto">${esc(cur.name)}</span><button data-a="grow" class="act" aria-label="توسيع">${ic('list')}</button>`;
+}
+function bar(){
+ const pp=ic(au.paused?'play':'pause');
+ $('#mini').hidden=!cur;island();
+ if(!cur){$('#now').hidden=true;return}
+ $('#mini').innerHTML=`<button class="row" data-a="now" style="flex:1;min-width:0;text-align:start">${art(cur,'round')}<span><b>${esc(cur.name)}</b><small>${esc(cur.artist)}</small></span></button><button data-a="fav" class="${cur.fav?'act':'mut'}">${ic('heart')}</button><div class="row" style="direction:ltr"><button class="round" data-a="prev" aria-label="السابق">${ic('prev')}</button><button class="round main" data-a="toggle" aria-label="تشغيل">${pp}</button><button class="round" data-a="next" aria-label="التالي">${ic('next')}</button></div>`;
+ $('#ntitle').textContent=cur.name;$('#nart').textContent=cur.artist;$('#ncat').textContent=cur.cat;
+ $('#info').textContent=`محفوظة محلياً (MP3، ${(cur.size/1048576).toFixed(1)} ميجا)`;
+ $('#nfav').className='pill '+(cur.fav?'on':'');$('#nfav').innerHTML=ic('heart');
+ const na=$('#nowart');if(na.dataset.art!==cur.id){na.dataset.art=cur.id;na.innerHTML=ic('note');fill(na)}
+ $('#ctl').innerHTML=`<button data-a="rep" class="${repeat?'act':''}" aria-label="تكرار">${ic('rep')}</button><button data-a="prev" aria-label="السابق">${ic('prev')}</button><button class="round main" data-a="toggle">${pp}</button><button data-a="next" aria-label="التالي">${ic('next')}</button><button data-a="shuf" class="${shuffle?'act':''}" aria-label="عشوائي">${ic('shuf')}</button>`;
+}
+const openNow=()=>{if($('#now').hidden){$('#now').hidden=false;history.pushState({},'')}island()};
+const byId=id=>songs.find(s=>s.id===id);
+let sel, big=false, auto=load('auto',true);
+function sheet(html){$('#sheet').innerHTML=`<div><button class="act" data-a="close">إلغاء</button>${html}</div>`;$('#sheet').hidden=false}
+const item=(a,i,t,v='')=>`<button data-a="${a}" data-v="${esc(v)}">${ic(i)}<span dir="auto">${esc(t)}</span></button>`;
+function queueIt(next){
+ $('#sheet').hidden=true;
+ if(!cur)return play(sel,[sel]);
+ if(sel===cur.id)return;
+ queue=queue.filter(x=>x!==sel);
+ queue.splice(next?queue.indexOf(cur.id)+1:queue.length,0,sel);
+}
+const A={
+ go:v=>{page=v;filter='';q='';render();scrollTo(0,0)},
+ tab:v=>{tab=v;render()},
+ filter:v=>{filter=filter===v?'':v;render()},
+ play:async(v,id)=>{await play(id,visible().map(s=>s.id));if(cur?.id===id)openNow()},
+ close:()=>$('#sheet').hidden=true,
+ grow:()=>{big=true;island()},shrink:()=>{big=false;island()},
+ auto:()=>{auto=!auto;save('auto',auto);render()},
+ nextq:()=>queueIt(true),addq:()=>queueIt(false),
+ pl:()=>sheet(Object.keys(lists).map(n=>item('topl','list',(lists[n].includes(sel)?'✓ ':'')+n,n)).join('')+item('mklist','add','قائمة جديدة')),
+ topl:n=>{const l=lists[n],i=l.indexOf(sel);i<0?l.push(sel):l.splice(i,1);save('lists',lists);$('#sheet').hidden=true;render()},
+ mklist:()=>{const n=prompt('اسم القائمة')?.trim();if(n&&![...CATS,'مفضلة'].includes(n)){lists[n]??=[];A.topl(n)}},
+ artist:()=>{const n=byId(sel).artist;$('#sheet').hidden=true;$('#now').hidden=true;page='home';filter='';q=n;render()},
+ info:()=>{const x=byId(sel);sheet([x.name,x.artist,x.cat,(x.size/1048576).toFixed(1)+' ميجا',x.dur?fmt(x.dur):'',x.plays+' مرة تشغيل'].map(t=>`<p dir="auto" style="padding:6px">${esc(t)}</p>`).join(''))},
+ share:async()=>{try{const f=await fileOf(byId(sel));await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')alert('المشاركة مش متاحة هنا')}},
+ queue:()=>sheet('<h2>قائمة الانتظار</h2>'+queue.slice(Math.max(0,queue.indexOf(cur.id)),queue.indexOf(cur.id)+50).map(byId).filter(Boolean).map(x=>item('jump','note',x.name,x.id)).join('')),
+ jump:id=>{$('#sheet').hidden=true;play(id)},
+ atab:v=>{atab=v;render()},
+ addword:c=>{const w=prompt('الكلمة الجديدة')?.trim();if(w){rules[c]=[...words(c),w].join(',');save('rules',rules);render()}},
+ delword:(c,i)=>{const l=words(c);l.splice(i,1);rules[c]=l.join(',');save('rules',rules);render()},
+ addcat:()=>{const n=prompt('اسم التصنيف')?.trim();if(n&&!rules[n]&&!lists[n]){rules[n]='';setCats();save('rules',rules);render()}},
+ pcat:i=>{pending[i].cat=CATS[(CATS.indexOf(pending[i].cat)+1)%CATS.length];render()},
+ pdel:i=>{pending.splice(i,1);render()},
+ psave:async()=>{const l=pending;pending=[];await add(l)},
+ all:()=>{const l=visible().map(s=>s.id);play(l[0],l)},
+ rand:()=>{const l=visible().map(s=>s.id);setMode('shuffle');play(l[Math.random()*l.length|0],l)},
+ toggle,prev:()=>step(-1),next:()=>step(1),
+ shuf:()=>{setMode(shuffle?'all':'shuffle');bar()},rep:()=>{setMode(repeat?'all':'one');bar()},mode:v=>{setMode(v);render()},
+ fav:(v,id)=>{const x=id?byId(id):cur;x.fav=!x.fav;put(x);render()},
+ recat:()=>{cur.cat=CATS[(CATS.indexOf(cur.cat)+1)%CATS.length];put(cur);render()},
+ now:openNow,
+ back:()=>history.back(),
+ newlist:()=>{const n=prompt('اسم القائمة')?.trim();if(n&&![...CATS,'مفضلة'].includes(n)){lists[n]??=[];save('lists',lists);render()}},
+ menu:(v,id)=>{sel=id;sheet(`<h2 dir="auto">${esc(byId(id).name)}</h2>`+item('nextq','next','تشغيل بعد الحالية')+item('addq','list','إضافة لقائمة الانتظار')+item('pl','add','إضافة إلى بلاي ليست')+item('artist','note','الفنان: '+byId(id).artist)+item('info','info','معلومات الأغنية')+item('share','share','مشاركة الملف')+item('del','trash','مسح من التطبيق'))},
+ del:async()=>{const id=sel;if(!confirm('تمسح الأغنية من التطبيق؟ الملف هيفضل على جهازك'))return;$('#sheet').hidden=true;await tx('readwrite',o=>o.delete(id));songs=songs.filter(s=>s.id!==id);if(cur?.id===id){au.pause();cur=null}render()},
+ wipe:async()=>{if(!confirm('تمسح كل الأغاني؟'))return;await tx('readwrite',o=>o.clear());songs=[];dirs=[];queue=[];cur=null;au.pause();render()},
+ pick:()=>$('#files').click(),dir:folderPick,rescan,import:()=>$('#json').click(),
+ export:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({lists,rules})],{type:'application/json'}));a.download='nagham-backup.json';a.click()},
+ install:async()=>{if(prompt_){prompt_.prompt();prompt_=null}else alert('من قائمة المتصفح اختار "إضافة إلى الشاشة الرئيسية"')}
+};
+onclick=e=>{if(e.target.id==='sheet')return A.close();const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v,b.dataset.id)};
+oninput=e=>{const t=e.target;if(t.id==='q'){q=t.value;$('#rows').innerHTML=rows()}if(t.dataset.rule){rules[t.dataset.rule]=t.value;save('rules',rules)}if(t.id==='seek')au.currentTime=t.value};
+$('#files').onchange=e=>{add([...e.target.files]);e.target.value=''};
+$('#json').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());lists={...lists,...d.lists};rules={...rules,...d.rules};setCats();save('lists',lists);save('rules',rules);render()}catch{alert('الملف مش نسخة صحيحة')}e.target.value=''};
+onpopstate=()=>{$('#now').hidden=true;$('#sheet').hidden=true;island()};
+au.onloadedmetadata=()=>{if(cur&&isFinite(au.duration)){cur.dur=au.duration;put(cur)}};
+au.onplay=au.onpause=()=>{if(navigator.mediaSession)navigator.mediaSession.playbackState=au.paused?'paused':'playing';bar()};
+au.onended=()=>repeat?(au.currentTime=0,au.play()):!(mode==='order'&&queue.indexOf(cur.id)===queue.length-1)&&step(1);
+au.ontimeupdate=()=>{
+ if($('#ibar'))$('#ibar').style.width=au.currentTime/au.duration*100+'%';
+ if(isFinite(au.duration))try{navigator.mediaSession.setPositionState({duration:au.duration,position:au.currentTime,playbackRate:1})}catch{}
+ $('#seek').max=au.duration||0;$('#seek').value=au.currentTime;$('#t1').textContent=fmt(au.currentTime);$('#t2').textContent=fmt(au.duration)};
+if('mediaSession'in navigator)for(const [k,f] of Object.entries({play:()=>au.play(),pause:()=>au.pause(),previoustrack:()=>step(-1),nexttrack:()=>step(1),seekto:d=>au.currentTime=d.seekTime}))try{navigator.mediaSession.setActionHandler(k,f)}catch{}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt_=e});
+navigator.serviceWorker?.register('sw.js');
+open().then(async d=>{db=d;const all_=await tx('readonly',o=>o.getAll());dirs=all_.filter(x=>x.dir);songs=all_.filter(x=>!x.dir);songs.forEach(x=>x.name=clean(x.name));render();copyAll();if(!songs.length)sheet('<h2>أهلاً بيك في نغم</h2><p>اختار الفولدر اللي فيه أغانيك</p><button class="pill main" data-a="dir">اختيار الفولدر والسماح بالوصول</button>')}).catch(()=>$('#view').textContent='التطبيق محتاج يتفتح من رابط https في Chrome، مش من الملف مباشرة.');
+</script>
+</body>
+</html>
